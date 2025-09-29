@@ -1,0 +1,215 @@
+<div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
+    <div>
+        <h2 class="text-gradient mb-1">
+            <i class="fas fa-calendar-check me-2"></i>
+            Agendamentos
+        </h2>
+        <p class="text-muted mb-0">Gerencie seus agendamentos e compromissos</p>
+    </div>
+    <a href="/schedule/new" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>
+        Novo Agendamento
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="/schedule" class="row g-3">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="todos" <%= filtros.status === 'todos' ? 'selected' : '' %>>Todos</option>
+                    <option value="agendado" <%= filtros.status === 'agendado' ? 'selected' : '' %>>Agendado</option>
+                    <option value="confirmado" <%= filtros.status === 'confirmado' ? 'selected' : '' %>>Confirmado</option>
+                    <option value="concluido" <%= filtros.status === 'concluido' ? 'selected' : '' %>>Concluído</option>
+                    <option value="cancelado" <%= filtros.status === 'cancelado' ? 'selected' : '' %>>Cancelado</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="data" class="form-label">Data</label>
+                <input type="date" class="form-control" id="data" name="data" value="<%= filtros.data || '' %>">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-search"></i>
+                    Filtrar
+                </button>
+                <a href="/schedule" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                    Limpar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <% if (agendamentos.length > 0) { %>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Cliente</th>
+                        <th>Data e Hora</th>
+                        <th>Status</th>
+                        <th>Descrição</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% agendamentos.forEach(function(agendamento) { %>
+                    <tr>
+                        <td>
+                            <strong><%= agendamento.titulo %></strong>
+                        </td>
+                        <td>
+                            <i class="fas fa-user"></i>
+                            <%= agendamento.cliente.nome %>
+                        </td>
+                        <td>
+                            <i class="fas fa-calendar"></i>
+                            <%= new Date(agendamento.dataHora).toLocaleDateString('pt-BR') %>
+                            <br>
+                            <i class="fas fa-clock"></i>
+                            <%= new Date(agendamento.dataHora).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) %>
+                        </td>
+                        <td>
+                            <span class="badge bg-<%= agendamento.status === 'confirmado' ? 'success' : agendamento.status === 'agendado' ? 'warning' : agendamento.status === 'concluido' ? 'info' : 'secondary' %>">
+                                <%= agendamento.status %>
+                            </span>
+                        </td>
+                        <td>
+                            <% if (agendamento.descricao) { %>
+                                <span class="text-truncate d-inline-block" style="max-width: 200px;" 
+                                      title="<%= agendamento.descricao %>">
+                                    <%= agendamento.descricao %>
+                                </span>
+                            <% } else { %>
+                                <span class="text-muted">-</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="/schedule/view/<%= agendamento.id %>" class="btn btn-sm btn-outline-info" 
+                                   title="Visualizar">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="/schedule/edit/<%= agendamento.id %>" class="btn btn-sm btn-outline-primary" 
+                                   title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                            data-bs-toggle="dropdown" title="Alterar Status">
+                                        <i class="fas fa-cog"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <form method="POST" action="/schedule/status/<%= agendamento.id %>" class="d-inline">
+                                                <input type="hidden" name="status" value="agendado">
+                                                <button type="submit" class="dropdown-item">
+                                                    <i class="fas fa-clock text-warning"></i>
+                                                    Agendado
+                                                </button>
+                                            </form>
+                                        </li>
+                                        <li>
+                                            <form method="POST" action="/schedule/status/<%= agendamento.id %>" class="d-inline">
+                                                <input type="hidden" name="status" value="confirmado">
+                                                <button type="submit" class="dropdown-item">
+                                                    <i class="fas fa-check text-success"></i>
+                                                    Confirmado
+                                                </button>
+                                            </form>
+                                        </li>
+                                        <li>
+                                            <form method="POST" action="/schedule/status/<%= agendamento.id %>" class="d-inline">
+                                                <input type="hidden" name="status" value="concluido">
+                                                <button type="submit" class="dropdown-item">
+                                                    <i class="fas fa-check-double text-info"></i>
+                                                    Concluído
+                                                </button>
+                                            </form>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form method="POST" action="/schedule/status/<%= agendamento.id %>" class="d-inline">
+                                                <input type="hidden" name="status" value="cancelado">
+                                                <button type="submit" class="dropdown-item text-danger">
+                                                    <i class="fas fa-times"></i>
+                                                    Cancelado
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger" 
+                                        title="Excluir" onclick="confirmarExclusao(<%= agendamento.id %>, '<%= agendamento.titulo %>')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">Nenhum agendamento encontrado</h4>
+            <p class="text-muted">Comece criando seu primeiro agendamento</p>
+            <a href="/schedule/new" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                Criar Agendamento
+            </a>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Modal de Confirmação de Exclusão -->
+<div class="modal fade" id="modalExclusao" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle text-warning"></i>
+                    Confirmar Exclusão
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza que deseja excluir o agendamento <strong id="tituloAgendamento"></strong>?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Atenção:</strong> Esta ação não pode ser desfeita.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <form id="formExclusao" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i>
+                        Excluir
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmarExclusao(agendamentoId, tituloAgendamento) {
+    document.getElementById('tituloAgendamento').textContent = tituloAgendamento;
+    document.getElementById('formExclusao').action = '/schedule/delete/' + agendamentoId;
+    
+    const modal = new bootstrap.Modal(document.getElementById('modalExclusao'));
+    modal.show();
+}
+</script>

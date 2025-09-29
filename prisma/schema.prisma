@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  senha     String
+  nome      String
+  mfaSecret String?
+  mfaEnabled Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relacionamentos
+  clientes    Cliente[]
+  agendamentos Agendamento[]
+
+  @@map("usuarios")
+}
+
+model Cliente {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  email       String?
+  telefone    String?
+  observacoes String?  // Campo criptografado
+  ativo       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relacionamentos
+  usuarioId   Int
+  usuario     Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  agendamentos Agendamento[]
+
+  @@map("clientes")
+}
+
+model Agendamento {
+  id          Int      @id @default(autoincrement())
+  titulo      String
+  descricao   String?
+  dataHora    DateTime
+  status      String   @default("agendado") // agendado, confirmado, cancelado, concluido
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relacionamentos
+  usuarioId   Int
+  usuario     Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  clienteId   Int
+  cliente     Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  @@map("agendamentos")
+}

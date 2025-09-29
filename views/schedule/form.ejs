@@ -1,0 +1,126 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-<%= agendamento ? 'edit' : 'plus' %> text-primary"></i>
+        <%= agendamento ? 'Editar Agendamento' : 'Novo Agendamento' %>
+    </h2>
+    <a href="/schedule" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i>
+        Voltar
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <% if (error) { %>
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                </div>
+                <% } %>
+
+                <% if (errors && errors.length > 0) { %>
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <strong>Erros encontrados:</strong>
+                    <ul class="mb-0 mt-2">
+                        <% errors.forEach(function(error) { %>
+                        <li><%= error.msg %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+                <% } %>
+
+                <form method="POST" action="<%= agendamento ? '/schedule/edit/' + agendamento.id : '/schedule/new' %>">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label">
+                                    Título <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="titulo" name="titulo" 
+                                       value="<%= agendamento ? agendamento.titulo : '' %>" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="clienteId" class="form-label">
+                                    Cliente <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="clienteId" name="clienteId" required>
+                                    <option value="">Selecione um cliente</option>
+                                    <% clientes.forEach(function(cliente) { %>
+                                    <option value="<%= cliente.id %>" 
+                                            <%= (agendamento && agendamento.clienteId === cliente.id) ? 'selected' : '' %>>
+                                        <%= cliente.nome %>
+                                    </option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="dataHora" class="form-label">
+                                    Data e Hora <span class="text-danger">*</span>
+                                </label>
+                                <input type="datetime-local" class="form-control" id="dataHora" name="dataHora" 
+                                       value="<%= agendamento ? new Date(agendamento.dataHora).toISOString().slice(0, 16) : '' %>" required>
+                            </div>
+                        </div>
+                        <% if (agendamento) { %>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-select" id="status" name="status">
+                                    <option value="agendado" <%= agendamento.status === 'agendado' ? 'selected' : '' %>>Agendado</option>
+                                    <option value="confirmado" <%= agendamento.status === 'confirmado' ? 'selected' : '' %>>Confirmado</option>
+                                    <option value="concluido" <%= agendamento.status === 'concluido' ? 'selected' : '' %>>Concluído</option>
+                                    <option value="cancelado" <%= agendamento.status === 'cancelado' ? 'selected' : '' %>>Cancelado</option>
+                                </select>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descricao" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="descricao" name="descricao" rows="4" 
+                                  placeholder="Detalhes sobre o agendamento..."><%= agendamento ? agendamento.descricao : '' %></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="/schedule" class="btn btn-secondary">
+                            <i class="fas fa-times"></i>
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            <%= agendamento ? 'Atualizar Agendamento' : 'Criar Agendamento' %>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Definir data/hora mínima como agora
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    const minDateTime = now.toISOString().slice(0, 16);
+    
+    const dataHoraInput = document.getElementById('dataHora');
+    if (!dataHoraInput.value) {
+        dataHoraInput.min = minDateTime;
+    }
+});
+
+// Auto-focus no primeiro campo
+document.getElementById('titulo').focus();
+</script>

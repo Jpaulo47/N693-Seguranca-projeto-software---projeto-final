@@ -1,0 +1,196 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-calendar-check text-primary"></i>
+        <%= agendamento.titulo %>
+    </h2>
+    <div class="btn-group">
+        <a href="/schedule/edit/<%= agendamento.id %>" class="btn btn-primary">
+            <i class="fas fa-edit"></i>
+            Editar
+        </a>
+        <a href="/schedule" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i>
+            Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Detalhes do Agendamento
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Título</label>
+                            <p class="form-control-plaintext"><%= agendamento.titulo %></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Status</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-<%= agendamento.status === 'confirmado' ? 'success' : agendamento.status === 'agendado' ? 'warning' : agendamento.status === 'concluido' ? 'info' : 'secondary' %> fs-6">
+                                    <%= agendamento.status %>
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Cliente</label>
+                            <p class="form-control-plaintext">
+                                <i class="fas fa-user"></i>
+                                <%= agendamento.cliente.nome %>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Data e Hora</label>
+                            <p class="form-control-plaintext">
+                                <i class="fas fa-calendar"></i>
+                                <%= new Date(agendamento.dataHora).toLocaleDateString('pt-BR') %>
+                                <br>
+                                <i class="fas fa-clock"></i>
+                                <%= new Date(agendamento.dataHora).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (agendamento.descricao) { %>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Descrição</label>
+                    <div class="alert alert-light">
+                        <%= agendamento.descricao %>
+                    </div>
+                </div>
+                <% } %>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Data de Criação</label>
+                            <p class="form-control-plaintext">
+                                <i class="fas fa-calendar-plus"></i>
+                                <%= new Date(agendamento.createdAt).toLocaleDateString('pt-BR') %>
+                                às <%= new Date(agendamento.createdAt).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) %>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Última Atualização</label>
+                            <p class="form-control-plaintext">
+                                <i class="fas fa-edit"></i>
+                                <%= new Date(agendamento.updatedAt).toLocaleDateString('pt-BR') %>
+                                às <%= new Date(agendamento.updatedAt).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user"></i>
+                    Informações do Cliente
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nome</label>
+                    <p class="form-control-plaintext"><%= agendamento.cliente.nome %></p>
+                </div>
+
+                <% if (agendamento.cliente.email) { %>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email</label>
+                    <p class="form-control-plaintext">
+                        <i class="fas fa-envelope"></i>
+                        <%= agendamento.cliente.email %>
+                    </p>
+                </div>
+                <% } %>
+
+                <% if (agendamento.cliente.telefone) { %>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Telefone</label>
+                    <p class="form-control-plaintext">
+                        <i class="fas fa-phone"></i>
+                        <%= agendamento.cliente.telefone %>
+                    </p>
+                </div>
+                <% } %>
+
+                <div class="text-center">
+                    <a href="/clients/view/<%= agendamento.cliente.id %>" class="btn btn-outline-primary">
+                        <i class="fas fa-eye"></i>
+                        Ver Cliente
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cog"></i>
+                    Ações Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/schedule/edit/<%= agendamento.id %>" class="btn btn-primary">
+                        <i class="fas fa-edit"></i>
+                        Editar Agendamento
+                    </a>
+                    
+                    <% if (agendamento.status !== 'confirmado') { %>
+                    <form method="POST" action="/schedule/status/<%= agendamento.id %>" class="d-inline">
+                        <input type="hidden" name="status" value="confirmado">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-check"></i>
+                            Confirmar
+                        </button>
+                    </form>
+                    <% } %>
+
+                    <% if (agendamento.status !== 'concluido') { %>
+                    <form method="POST" action="/schedule/status/<%= agendamento.id %>" class="d-inline">
+                        <input type="hidden" name="status" value="concluido">
+                        <button type="submit" class="btn btn-info w-100">
+                            <i class="fas fa-check-double"></i>
+                            Marcar como Concluído
+                        </button>
+                    </form>
+                    <% } %>
+
+                    <% if (agendamento.status !== 'cancelado') { %>
+                    <form method="POST" action="/schedule/status/<%= agendamento.id %>" class="d-inline">
+                        <input type="hidden" name="status" value="cancelado">
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="fas fa-times"></i>
+                            Cancelar
+                        </button>
+                    </form>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

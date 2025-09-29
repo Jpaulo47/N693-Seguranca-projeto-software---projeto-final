@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'AgendaSegura' %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/css/modern.css" rel="stylesheet">
+</head>
+<body>
+    <% if (typeof user !== 'undefined' && user) { %>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="logo">
+                        <h4 class="text-gradient">
+                            <i class="fas fa-calendar-check"></i>
+                            AgendaSegura
+                        </h4>
+                        <p>Sistema de agendamento seguro</p>
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'dashboard') ? 'active' : '' %>" href="/dashboard">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'schedule') ? 'active' : '' %>" href="/schedule">
+                                <i class="fas fa-calendar-plus"></i>
+                                Agendamentos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'clients') ? 'active' : '' %>" href="/clients">
+                                <i class="fas fa-users"></i>
+                                Clientes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'relatorios') ? 'active' : '' %>" href="/dashboard/relatorios">
+                                <i class="fas fa-chart-bar"></i>
+                                Relatórios
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= (typeof activePage !== 'undefined' && activePage === 'calendario') ? 'active' : '' %>" href="/dashboard/calendario">
+                                <i class="fas fa-calendar-alt"></i>
+                                Calendário
+                            </a>
+                        </li>
+                    </ul>
+
+                    <hr class="text-white">
+
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/auth/mfa-setup">
+                                <i class="fas fa-shield-alt"></i>
+                                Configurações MFA
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form method="POST" action="/auth/logout" class="d-inline">
+                                <button type="submit" class="nav-link btn btn-link text-start w-100 p-0" style="border: none; background: none;">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    Sair
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-4 pb-3 mb-4">
+                    <div class="fade-in-up">
+                        <h1 class="h2 text-gradient mb-1"><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Dashboard' %></h1>
+                        <p class="text-muted mb-0">Bem-vindo ao seu painel de controle</p>
+                    </div>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <span class="badge bg-primary glass-effect">
+                                <i class="fas fa-user me-1"></i>
+                                <%= user && user.nome ? user.nome : 'Usuário' %>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts -->
+                <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle"></i>
+                    <%= success %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <% } %>
+
+                <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <%= error %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <% } %>
+
+                <!-- Page content -->
+                <%- body %>
+            </main>
+        </div>
+    </div>
+    <% } else { %>
+    <!-- Login/Register pages -->
+    <div class="container-fluid vh-100">
+        <div class="row h-100">
+            <div class="col-md-6 d-none d-md-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="text-center text-white">
+                    <h1 class="display-4 mb-4">
+                        <i class="fas fa-calendar-check"></i>
+                        AgendaSegura
+                    </h1>
+                    <p class="lead">Sistema de agendamento seguro com autenticação multifator</p>
+                </div>
+            </div>
+            <div class="col-md-6 d-flex align-items-center justify-content-center">
+                <div class="w-100" style="max-width: 400px;">
+                    <%- body %>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/modern.js"></script>
+</body>
+</html>

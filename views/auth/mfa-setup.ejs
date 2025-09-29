@@ -1,0 +1,99 @@
+<div class="card shadow-custom fade-in-up">
+    <div class="card-body p-5">
+        <div class="text-center mb-5">
+            <div class="mb-3">
+                <i class="fas fa-shield-alt text-gradient" style="font-size: 3rem;"></i>
+            </div>
+            <h2 class="fw-bold text-gradient">Configuração MFA</h2>
+            <p class="text-muted">Configure a autenticação de dois fatores para maior segurança</p>
+        </div>
+
+        <% if (error) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <%= error %>
+        </div>
+        <% } %>
+
+        <% if (!mfaEnabled) { %>
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle"></i>
+            <strong>Instruções:</strong>
+            <ol class="mb-0 mt-2">
+                <li>Instale um aplicativo autenticador (Google Authenticator, Authy, etc.)</li>
+                <li>Escaneie o QR Code abaixo ou digite o código manualmente</li>
+                <li>Digite o código de 6 dígitos gerado pelo aplicativo</li>
+            </ol>
+        </div>
+
+        <div class="text-center mb-4">
+            <img src="<%= qrCodeUrl %>" alt="QR Code MFA" class="img-fluid" style="max-width: 200px;">
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Código Secreto (para inserção manual):</label>
+            <div class="input-group">
+                <input type="text" class="form-control font-monospace" value="<%= mfaSecret %>" readonly>
+                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('<%= mfaSecret %>')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+
+        <form method="POST" action="/auth/mfa-enable">
+            <div class="mb-3">
+                <label for="token" class="form-label">Código de Verificação</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-key"></i>
+                    </span>
+                    <input type="text" class="form-control text-center" id="token" name="token" 
+                           placeholder="000000" maxlength="6" pattern="[0-9]{6}" required>
+                </div>
+                <div class="form-text">Digite o código de 6 dígitos do seu aplicativo autenticador</div>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shield-alt"></i>
+                    Habilitar MFA
+                </button>
+            </div>
+        </form>
+        <% } else { %>
+        <div class="alert alert-success" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <strong>MFA Habilitado!</strong> Sua conta está protegida com autenticação de dois fatores.
+        </div>
+
+        <div class="text-center">
+            <a href="/dashboard" class="btn btn-primary btn-lg">
+                <i class="fas fa-tachometer-alt"></i>
+                Ir para Dashboard
+            </a>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Mostrar feedback visual
+        const button = event.target.closest('button');
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i>';
+        button.classList.remove('btn-outline-secondary');
+        button.classList.add('btn-success');
+        
+        setTimeout(function() {
+            button.innerHTML = originalHTML;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-secondary');
+        }, 2000);
+    });
+}
+
+// Auto-focus no campo de token
+document.getElementById('token').focus();
+</script>

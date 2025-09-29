@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Monitorar dependências do npm
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "ronnison"
+    assignees:
+      - "ronnison"
+    commit-message:
+      prefix: "security"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "security"
+    ignore:
+      # Ignorar atualizações de versão major para evitar breaking changes
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

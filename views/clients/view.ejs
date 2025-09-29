@@ -1,0 +1,204 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-user text-primary"></i>
+        <%= cliente.nome %>
+    </h2>
+    <div class="btn-group">
+        <a href="/clients/edit/<%= cliente.id %>" class="btn btn-primary">
+            <i class="fas fa-edit"></i>
+            Editar
+        </a>
+        <a href="/clients" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i>
+            Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Informações do Cliente
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nome Completo</label>
+                            <p class="form-control-plaintext"><%= cliente.nome %></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email</label>
+                            <p class="form-control-plaintext">
+                                <% if (cliente.email) { %>
+                                    <i class="fas fa-envelope"></i>
+                                    <%= cliente.email %>
+                                <% } else { %>
+                                    <span class="text-muted">Não informado</span>
+                                <% } %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Telefone</label>
+                            <p class="form-control-plaintext">
+                                <% if (cliente.telefone) { %>
+                                    <i class="fas fa-phone"></i>
+                                    <%= cliente.telefone %>
+                                <% } else { %>
+                                    <span class="text-muted">Não informado</span>
+                                <% } %>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Data de Cadastro</label>
+                            <p class="form-control-plaintext">
+                                <i class="fas fa-calendar"></i>
+                                <%= new Date(cliente.createdAt).toLocaleDateString('pt-BR') %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (cliente.observacoes) { %>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Observações
+                        <small class="text-success">
+                            <i class="fas fa-shield-alt"></i>
+                            Criptografadas
+                        </small>
+                    </label>
+                    <div class="alert alert-info">
+                        <%= cliente.observacoes %>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar"></i>
+                    Estatísticas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <h3 class="text-primary"><%= cliente.agendamentos.length %></h3>
+                        <p class="text-muted mb-0">Total de Agendamentos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-plus"></i>
+                    Ações Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/schedule/new?clienteId=<%= cliente.id %>" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus"></i>
+                        Novo Agendamento
+                    </a>
+                    <a href="/clients/edit/<%= cliente.id %>" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i>
+                        Editar Cliente
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Histórico de Agendamentos -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-history"></i>
+                    Histórico de Agendamentos
+                </h5>
+                <span class="badge bg-primary"><%= cliente.agendamentos.length %></span>
+            </div>
+            <div class="card-body">
+                <% if (cliente.agendamentos.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Data e Hora</th>
+                                <th>Status</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% cliente.agendamentos.forEach(function(agendamento) { %>
+                            <tr>
+                                <td>
+                                    <strong><%= agendamento.titulo %></strong>
+                                </td>
+                                <td>
+                                    <i class="fas fa-calendar"></i>
+                                    <%= new Date(agendamento.dataHora).toLocaleDateString('pt-BR') %>
+                                    <br>
+                                    <i class="fas fa-clock"></i>
+                                    <%= new Date(agendamento.dataHora).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) %>
+                                </td>
+                                <td>
+                                    <span class="badge bg-<%= agendamento.status === 'confirmado' ? 'success' : agendamento.status === 'agendado' ? 'warning' : agendamento.status === 'concluido' ? 'info' : 'secondary' %>">
+                                        <%= agendamento.status %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <% if (agendamento.descricao) { %>
+                                        <span class="text-truncate d-inline-block" style="max-width: 200px;" 
+                                              title="<%= agendamento.descricao %>">
+                                            <%= agendamento.descricao %>
+                                        </span>
+                                    <% } else { %>
+                                        <span class="text-muted">-</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } else { %>
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum agendamento encontrado</h5>
+                    <p class="text-muted">Este cliente ainda não possui agendamentos</p>
+                    <a href="/schedule/new?clienteId=<%= cliente.id %>" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus"></i>
+                        Criar Primeiro Agendamento
+                    </a>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
