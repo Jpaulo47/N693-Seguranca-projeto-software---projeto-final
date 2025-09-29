@@ -154,7 +154,7 @@ Cliente    │    Navegador    │    Express.js    │    Prisma    │    SQLi
 
 1. **Clone o repositório**
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/Jpaulo47/N693-Seguranca-projeto-software---projeto-final.git
 cd agenda-segura
 ```
 
